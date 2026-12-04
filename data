@@ -1,0 +1,32 @@
+---
+claimed_at: 2026-12-04T11:16:47Z
+claimed_by: ct-1204
+class: standard
+completed: 2026-12-04T11:16:47Z
+created: 2026-12-04T09:04:56Z
+id: 16
+priority: high
+started: 2026-12-04T11:16:47Z
+status: done
+tags:
+- cpantesters
+- tests
+title: '0.003 CPAN Testers: the FAIL reports of Net-Async-WebSearch 0.003'
+updated: 2026-12-04T11:16:47Z
+---
+
+Net-Async-WebSearch 0.003 on CPAN Testers (2026-12-04): 1 FAIL, 159 PASS. The causes below are grouped by the first failing file and its first message; they are leads, not findings.
+
+Groups (count, first failing file :: first message; perl/OS):
+  1x - :: Can't locate Win32.pm in @INC (you may need to install the Win32 module) (@INC entries checked: lib) at C:/smoke/perls/5.42.3.1/perl/lib/Cwd.pm line N.
+     5.42.3/MSWin32
+
+Coordinator's reading: Windows: t/00-load.t uses Test::LoadAllModules, which runs with `local @INC = ('lib')`; Cwd on Windows then cannot load Win32.pm. Replace the load test with one that keeps @INC (the same pattern is in other fleet dists; keep it plain and self-contained).
+
+Done: every cause either fixed here (test red before, green after) or shown to be fixed on main already (name the commit) or a genuine platform limit (skip with reason, only there). Full suite green.
+
+2026-12-04 10:58 WIP: cause confirmed in code. Test::LoadAllModules::all_uses_ok runs Module::Pluggable under local @INC = ('lib'); its File::Find calls Cwd::getcwd, which on MSWin32 goes through Win32::GetCwd and loads Win32.pm on first call -> 'Can't locate Win32.pm (@INC entries checked: lib)'. Only one FAIL report exists for 0.003 (5.42.3/MSWin32), so only that one was read. Reproduced on Linux with a shim that makes Cwd::getcwd require a not-yet-loaded module from @INC: old t/00-load.t dies exactly like the report (BEGIN failed at line 8, exit 2); new File::Find + require_ok load test passes under the same shim. cpanfile: Test::LoadAllModules dropped. Full suite pending (load slots busy).
+
+2026-12-04 11:07 Fixed in 602904b (branch ct-1204): t/00-load.t finds lib/*.pm via File::Find and require_ok's each, sorted, with @INC untouched (fleet pattern from p5-www-crawl4ai); Test::LoadAllModules dropped from cpanfile. Red before: old test under a Linux shim that makes Cwd::getcwd lazily require a module from @INC (as Win32::GetCwd loads Win32.pm) dies 'Can't locate SimWin32.pm (@INC entries checked: lib)', BEGIN failed at line 8, exit 2 - same as the report. Green after: new test passes under the same shim (shim confirmed active), fails on a deliberately broken module, and passes with Test::LoadAllModules hidden via an @INC hook. Full offline suite (prove -lr t/, nice): 15 files, 125 tests, PASS; t/50-live.t skipped by its live gate. No Changes entry (test-only). Windows itself not run here; coordinator's Windows smoker confirms.
+
+2026-12-04 11:07 Also found: .claude/agents/net-async-websearch-release-manager.md still names Test::LoadAllModules as an example test-only module (line ~52); stale after this change, not touched (agent text, outside this card).

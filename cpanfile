@@ -13,6 +13,5 @@ requires 'XML::LibXML', '2.0200';
 
 on test => sub {
   requires 'Test::Fatal', '0.014';
-  requires 'Test::LoadAllModules', '0.021';
   requires 'Test::More', '0.98';
 };

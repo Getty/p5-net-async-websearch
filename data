@@ -1,0 +1,29 @@
+---
+claimed_at: 2026-12-10T05:23:53Z
+claimed_by: ct-1210
+class: standard
+completed: 2026-12-10T05:23:53Z
+created: 2026-12-10T05:17:34Z
+id: 17
+priority: high
+started: 2026-12-10T05:17:57Z
+status: done
+tags:
+- release
+- cpanfile
+title: Declare perl 5.014 as the minimum, drop the parent requirement
+updated: 2026-12-10T05:23:53Z
+---
+
+The dist declares no minimum perl, neither in the cpanfile nor in META. Smokers on perl 5.8-5.12 therefore try it and fail on dependencies. IO::Async, IO::Async::SSL and Net::Async::HTTP all require perl 5.014, so that is the real floor.
+
+Do:
+- cpanfile: first line `requires 'perl', '5.014';` (sibling pattern: p5-www-openbao, p5-www-dnsmadeeasy).
+- Remove `requires 'parent'` again: parent is core since 5.10.1, so the declared perl covers it.
+- t/01-cpanfile.t also asserts the perl 5.014 floor (red before the cpanfile change).
+- Changes under {{$NEXT}}: replace the line about parent with one saying the dist now requires perl 5.014, which IO::Async needs (no card ids in Changes).
+- Check that `dzil build` puts `"perl" : "5.014"` into META.json runtime requires.
+
+Done when the cpanfile and META declare perl 5.014, parent is gone from the cpanfile, the test holds the floor and the suite is green.
+
+2026-12-10 05:20 Commit b481019 on ct-1210; test red before change (tests 3-4), suite green 127 tests, META.json runtime requires perl 5.014

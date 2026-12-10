@@ -1,6 +1,7 @@
 {{$NEXT}}
 
- - Requires parent, which the modules use; perl ships it from 5.10.1 on.
+ - Requires perl 5.014, the floor IO::Async and Net::Async::HTTP need, so
+   older perls are no longer attempted
  - New `provider_timeout` (constructor and per `search` call): a provider
    request that does not answer in time is cancelled and reported in
    `errors`, so one stalled provider no longer blocks `search` forever

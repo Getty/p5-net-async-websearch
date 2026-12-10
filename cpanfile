@@ -1,3 +1,4 @@
+requires 'perl', '5.014';
 requires 'Future', '0.50';
 requires 'Future::Utils', '0.50';
 requires 'HTML::TreeBuilder', '5.07';
@@ -7,7 +8,6 @@ requires 'IO::Async', '0.802';
 requires 'IO::Async::SSL', '0.12';
 requires 'JSON::MaybeXS', '1.004005';
 requires 'Net::Async::HTTP', '0.49';
-requires 'parent';
 requires 'URI', '5.00';
 requires 'URI::Escape', '5.00';
 requires 'XML::LibXML', '2.0200';
